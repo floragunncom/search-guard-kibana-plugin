@@ -1,0 +1,31 @@
+# pnpm settings for the plugin's own dependencies.
+#
+# The plugin lives inside the Kibana source tree at plugins/search-guard. Kibana
+# has its own pnpm workspace at the repository root, and the plugin is not part
+# of it. This file makes the plugin folder its own workspace root, so pnpm
+# commands run here install the plugin's dependencies from the plugin's
+# pnpm-lock.yaml instead of acting on Kibana's workspace.
+
+# Same flat node_modules layout as Kibana uses (and as yarn 1 produced).
+nodeLinker: hoisted
+
+# Do not pull in peer dependencies. formik and raw-loader name react and
+# webpack as peers; both come from Kibana.
+autoInstallPeers: false
+strictPeerDependencies: false
+
+# A dependency with an install script makes the install fail until it is
+# listed under `allowBuilds`: with `true` to let the script run, with `false`
+# to keep it blocked. No dependency has an install script at the moment.
+strictDepBuilds: true
+
+# Do not resolve versions younger than three days (value in minutes). A
+# compromised release is usually pulled within hours.
+minimumReleaseAge: 4320
+
+# Dependencies of dependencies must come from the registry, not from git
+# repositories or tarball URLs. pnpm refuses such a dependency when it
+# resolves versions (pnpm add, pnpm update, Dependabot's updates), so it does
+# not get into the lockfile. From pnpm 12.23.0 the same rule is applied to the
+# entries of an existing lockfile on every install.
+blockExoticSubdeps: true
