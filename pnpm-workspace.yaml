@@ -14,6 +14,10 @@ nodeLinker: hoisted
 autoInstallPeers: false
 strictPeerDependencies: false
 
+# Run no install scripts at all, also not ones in the plugin's own
+# package.json (preinstall, postinstall, ...). `pnpm run <script>` still works.
+ignoreScripts: true
+
 # A dependency with an install script makes the install fail until it is
 # listed under `allowBuilds`: with `true` to let the script run, with `false`
 # to keep it blocked. No dependency has an install script at the moment.
