@@ -11,6 +11,7 @@ import {
 import { ReadOnlyMode } from './authorization/ReadOnlyMode';
 import { AuthManager } from './auth/AuthManager';
 import { defineAuthRoutes } from './auth/routes_auth';
+import defineXffHandler from './xff/xff';
 import { ensureRawRequest } from '@kbn/core-http-router-server-internal';
 
 import Statehood from '@hapi/statehood';
@@ -142,7 +143,7 @@ export class SearchGuard {
 
       // @todo TEST
       if (configService.get('searchguard.xff.enabled')) {
-        require('./xff/xff')(core);
+        defineXffHandler(core);
         this.logger.info('Search Guard XFF enabled.');
       }
 

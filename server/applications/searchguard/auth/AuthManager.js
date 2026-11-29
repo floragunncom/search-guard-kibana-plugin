@@ -18,6 +18,10 @@ import { assign } from 'lodash';
 import path from 'path';
 import { ensureRawRequest, KibanaResponse } from '@kbn/core-http-router-server-internal';
 import { getBrowserHost } from './browser_origin';
+import OpenId from './types/openid/OpenId';
+import BasicAuth from './types/basicauth/BasicAuth';
+import Jwt from './types/jwt/Jwt';
+import Saml from './types/saml/Saml';
 
 export const AUTH_TYPE_NAMES = {
   BASIC: 'basicauth',
@@ -61,12 +65,7 @@ export class AuthManager {
   }
 
   registerAuthInstances() {
-    [
-      require('./types/openid/OpenId'),
-      require('./types/basicauth/BasicAuth'),
-      require('./types/jwt/Jwt'),
-      require('./types/saml/Saml'),
-    ].forEach((AuthClass) => {
+    [OpenId, BasicAuth, Jwt, Saml].forEach((AuthClass) => {
       // @todo This needs to respect the order as given by the backend
       const authInstance = new AuthClass({
         kibanaCore: this.kibanaCore,

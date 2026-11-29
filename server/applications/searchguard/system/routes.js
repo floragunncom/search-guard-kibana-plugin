@@ -17,6 +17,7 @@
 import { Readable } from 'stream';
 import { API_ROOT } from '../../../utils/constants';
 import { schema } from '@kbn/config-schema';
+import { template_auditlog } from './templates/template_auditlog';
 
 export function systemInfoHandler({ searchGuardBackend, logger }) {
   return async function (context, request, response) {
@@ -124,9 +125,7 @@ export function importTemplateHandler({ searchGuardBackend, logger }) {
 
       const savedObjectsClient = await sgContext.startContext.savedObjects.getScopedClient(request);
       const savedObjectsImporter = await sgContext.startContext.savedObjects.createImporter(savedObjectsClient);
-      // Require the actual objects
-      const data = require('./templates/template_auditlog.js');
-      let JSONReadStream = Readable.from(data.template_auditlog);
+      let JSONReadStream = Readable.from(template_auditlog);
       const importResponse = await savedObjectsImporter.import({
         readStream: JSONReadStream,
         overwrite: overwrite,

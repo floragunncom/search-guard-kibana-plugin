@@ -22,6 +22,7 @@ import MissingRoleError from '../../errors/missing_role_error';
 import path from 'path';
 import { AUTH_TYPE_NAMES } from '../../AuthManager';
 import { getBrowserHost } from '../../browser_origin';
+import defineJwtRoutes from './routes';
 
 export default class Jwt extends AuthType {
   constructor({
@@ -140,7 +141,7 @@ export default class Jwt extends AuthType {
   }
 
   setupRoutes() {
-    require('./routes')({
+    defineJwtRoutes({
       authInstance: this,
       kibanaCore: this.kibanaCore,
       logger: this.logger,

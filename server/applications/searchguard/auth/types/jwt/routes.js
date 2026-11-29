@@ -17,6 +17,6 @@
 
 
 
-module.exports = function ({ authInstance, kibanaCore }) {
+export default function ({ authInstance, kibanaCore }) {
 
-}; //end module
+} //end module
