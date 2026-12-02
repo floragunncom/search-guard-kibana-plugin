@@ -1,0 +1,76 @@
+# pnpm settings for the plugin's own dependencies.
+#
+# The plugin lives inside the Kibana source tree at plugins/search-guard. Kibana
+# has its own pnpm workspace at the repository root, and the plugin is not part
+# of it. This file makes the plugin folder its own workspace root, so pnpm
+# commands run here install the plugin's dependencies from the plugin's
+# pnpm-lock.yaml instead of acting on Kibana's workspace.
+
+# Same flat node_modules layout as Kibana uses (and as yarn 1 produced).
+nodeLinker: hoisted
+
+# Do not pull in peer dependencies. formik and raw-loader name react and
+# webpack as peers; both come from Kibana.
+autoInstallPeers: false
+strictPeerDependencies: false
+
+# Run no install scripts at all, also not ones in the plugin's own
+# package.json (preinstall, postinstall, ...). `pnpm run <script>` still works.
+ignoreScripts: true
+
+# Only matters if ignoreScripts above is ever turned off. An install then
+# fails for a dependency that has an install script, until that dependency is
+# listed under `allowBuilds`: with `true` to let the script run, with `false`
+# to keep it blocked. While ignoreScripts is on, no script runs whatever is
+# listed, and such a dependency installs without a failure. No dependency has
+# an install script at the moment.
+strictDepBuilds: true
+
+# Do not resolve versions younger than three days (value in minutes). A
+# compromised release is usually pulled within hours.
+#
+# - `pnpm add <name>` and `pnpm update` pick the newest version that is old
+#   enough. Asking for a younger one by version fails with
+#   ERR_PNPM_NO_MATURE_MATCHING_VERSION.
+# - An install also checks the versions already in pnpm-lock.yaml. A younger
+#   one fails with ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION, also in CI, also in
+#   a merge request opened by Dependabot.
+# - Dependabot's own pnpm does not know this setting. Dependabot is told to
+#   wait the same three days (`cooldown` in .gitlab/dependabot.yml on the main
+#   branch), so its merge requests normally arrive old enough. Its security
+#   updates are not delayed: such a merge request fails in the pipeline until
+#   the version is three days old, or gets the exception below.
+#
+# If a younger version is needed, usually a security fix, list exactly that
+# version under minimumReleaseAgeExclude, in the same merge request as the
+# update, and say why. For a merge request opened by Dependabot that means
+# pushing a commit with the entry onto Dependabot's branch. Look at what
+# changed in the published package first. Remove the entry once the version is
+# older than three days. Example (not active):
+#
+#   minimumReleaseAgeExclude:
+#     - dompurify@3.4.19   # fixes CVE-..., released yesterday
+minimumReleaseAge: 4320
+
+# The lockfile is enforced by a flag, not by a setting in this file: CI runs
+# every install with --frozen-lockfile, and on a developer machine
+# `pnpm install --frozen-lockfile` installs exactly what pnpm-lock.yaml pins.
+# A plain `pnpm install` does that too as long as package.json and the
+# lockfile agree. If they do not, it resolves again and rewrites the lockfile
+# without failing.
+#
+# Do not add `frozenLockfile: true` here to change that. It would also apply to
+# `pnpm install --lockfile-only`, which is what Dependabot runs after it has
+# changed a version in package.json, and Dependabot's updates would fail with
+# ERR_PNPM_OUTDATED_LOCKFILE.
+
+# Dependencies of dependencies must come from the registry, not from git
+# repositories or tarball URLs. pnpm refuses such a dependency when it
+# resolves versions (pnpm add, pnpm update), so it does not get into the
+# lockfile that way.
+#
+# Two gaps remain, and the lockfile check at the top of ci/init_build.sh
+# covers them. Dependabot updates the lockfile with its own, older pnpm, which
+# does not know this setting. And pnpm applies the setting to the entries of
+# an existing lockfile only from 12.23.0.
+blockExoticSubdeps: true
