@@ -13,6 +13,12 @@ echo "PROJECT_DIR: $PROJECT_DIR"
 # Load shared helpers (start_section/end_section/...).
 source "$SCRIPT_DIR/utils.sh"
 
+# Fail early, before the Kibana clone and bootstrap, if yarn.lock contains an
+# entry that does not come from the npm registry or has no integrity hash.
+start_section lockfile_check "Checking yarn.lock"
+bash "$SCRIPT_DIR/check_lockfile.sh" "$PROJECT_DIR/yarn.lock"
+end_section lockfile_check
+
 # Use GNU sed. macOS ships BSD sed, which is incompatible with the in-place
 # edits below, so prefer gsed (brew install gnu-sed) when it is available.
 if command -v gsed >/dev/null 2>&1; then
@@ -212,13 +218,18 @@ cp -a "../tests"  plugins/search-guard
 cp -a "../__mocks__" plugins/search-guard
 cp -a "../yarn.lock" plugins/search-guard
 cp -a "../.kibana-plugin-helpers.json" plugins/search-guard
+# .yarnrc blocks dependency lifecycle scripts and enforces yarn.lock. yarn also
+# reads it from parent directories, so this copy covers the production install
+# in build/kibana/searchguard below as well. The flags on the yarn install
+# commands repeat both settings on purpose, in case the file is ever missing.
+cp -a "../.yarnrc" plugins/search-guard
 
 
 cd plugins/search-guard
 
 echo -e "\e[0Ksection_start:`date +%s`:yarn_install[collapsed=true]\r\e[0KDoing yarn install"
 
-yarn install
+yarn install --frozen-lockfile --ignore-scripts
 
 echo -e "\e[0Ksection_end:`date +%s`:yarn_install\r\e[0K"
 
@@ -262,7 +273,7 @@ end_section tests
 rm -rf "node_modules"
 start_section build "Building Search Guard Plugin"
 start_section yarn_install "Doing yarn install --production"
-yarn install --production --frozen-lockfile
+yarn install --production --frozen-lockfile --ignore-scripts
 end_section yarn_install
 start_section yarn_build "Doing yarn build -v $SF_VERSION --skip-archive"
 
@@ -289,7 +300,7 @@ fi
 # plugin-helpers copy package.json but not yarn.lock into the build dir.
 start_section plugin_deps "Installing plugin production dependencies into build dir"
 cp -a yarn.lock build/kibana/searchguard/
-(cd build/kibana/searchguard && yarn install --production --frozen-lockfile)
+(cd build/kibana/searchguard && yarn install --production --frozen-lockfile --ignore-scripts)
 end_section plugin_deps
 
 # Fix only for Kibana 8.7.x
