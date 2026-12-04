@@ -13,6 +13,28 @@ echo "PROJECT_DIR: $PROJECT_DIR"
 # Load shared helpers (start_section/end_section/...).
 source "$SCRIPT_DIR/utils.sh"
 
+# Every entry of pnpm-lock.yaml must be a plain registry entry with a sha512
+# hash. Otherwise the build stops here, before anything is installed.
+#
+# A package can declare a dependency that is hosted in a git repository or at
+# a tarball URL instead of the registry. Attacks in 2026 delivered their
+# payload that way: such code has no publish record, so the waiting period for
+# new versions does not apply to it and the registry cannot take it down.
+# blockExoticSubdeps in pnpm-workspace.yaml refuses such a dependency, but
+# only where the lockfile is written by a pnpm that knows the setting, and the
+# pnpm of our Dependabot service is older than that. pnpm applies the setting
+# to the entries of an existing lockfile only from 12.23.0. Once Kibana pins
+# that version or a newer one, this check can go.
+start_section lockfile_check "Checking pnpm-lock.yaml"
+not_registry="$(grep -n 'resolution:' "$PROJECT_DIR/pnpm-lock.yaml" | grep -v -E 'resolution: \{integrity: sha512-[A-Za-z0-9+/=]+\}$' || true)"
+if [[ -n "$not_registry" ]] || ! grep -q 'resolution:' "$PROJECT_DIR/pnpm-lock.yaml"; then
+   echo "ERROR: pnpm-lock.yaml has no entries, or these are not plain npm registry entries with a sha512 hash:"
+   echo "$not_registry"
+   echo "Do not merge: find out how they got into the lockfile."
+   exit 1
+fi
+end_section lockfile_check
+
 # Use GNU sed. macOS ships BSD sed, which is incompatible with the in-place
 # edits below, so prefer gsed (brew install gnu-sed) when it is available.
 if command -v gsed >/dev/null 2>&1; then

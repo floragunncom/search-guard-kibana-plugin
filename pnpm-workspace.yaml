@@ -18,9 +18,12 @@ strictPeerDependencies: false
 # package.json (preinstall, postinstall, ...). `pnpm run <script>` still works.
 ignoreScripts: true
 
-# A dependency with an install script makes the install fail until it is
+# Only matters if ignoreScripts above is ever turned off. An install then
+# fails for a dependency that has an install script, until that dependency is
 # listed under `allowBuilds`: with `true` to let the script run, with `false`
-# to keep it blocked. No dependency has an install script at the moment.
+# to keep it blocked. While ignoreScripts is on, no script runs whatever is
+# listed, and such a dependency installs without a failure. No dependency has
+# an install script at the moment.
 strictDepBuilds: true
 
 # Do not resolve versions younger than three days (value in minutes). A
@@ -32,12 +35,18 @@ strictDepBuilds: true
 # - An install also checks the versions already in pnpm-lock.yaml. A younger
 #   one fails with ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION, also in CI, also in
 #   a merge request opened by Dependabot.
+# - Dependabot's own pnpm does not know this setting. Dependabot is told to
+#   wait the same three days (`cooldown` in .gitlab/dependabot.yml on the main
+#   branch), so its merge requests normally arrive old enough. Its security
+#   updates are not delayed: such a merge request fails in the pipeline until
+#   the version is three days old, or gets the exception below.
 #
 # If a younger version is needed, usually a security fix, list exactly that
 # version under minimumReleaseAgeExclude, in the same merge request as the
-# update, and say why. Look at what changed in the published package first.
-# Remove the entry once the version is older than three days. Example (not
-# active):
+# update, and say why. For a merge request opened by Dependabot that means
+# pushing a commit with the entry onto Dependabot's branch. Look at what
+# changed in the published package first. Remove the entry once the version is
+# older than three days. Example (not active):
 #
 #   minimumReleaseAgeExclude:
 #     - dompurify@3.4.19   # fixes CVE-..., released yesterday
@@ -57,7 +66,11 @@ minimumReleaseAge: 4320
 
 # Dependencies of dependencies must come from the registry, not from git
 # repositories or tarball URLs. pnpm refuses such a dependency when it
-# resolves versions (pnpm add, pnpm update, Dependabot's updates), so it does
-# not get into the lockfile. From pnpm 12.23.0 the same rule is applied to the
-# entries of an existing lockfile on every install.
+# resolves versions (pnpm add, pnpm update), so it does not get into the
+# lockfile that way.
+#
+# Two gaps remain, and the lockfile check at the top of ci/init_build.sh
+# covers them. Dependabot updates the lockfile with its own, older pnpm, which
+# does not know this setting. And pnpm applies the setting to the entries of
+# an existing lockfile only from 12.23.0.
 blockExoticSubdeps: true
