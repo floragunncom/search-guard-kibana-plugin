@@ -15,7 +15,6 @@
  */
 
 import { apiCanAddNewPanel } from '@kbn/presentation-publishing';
-import { IncompatibleActionError } from '@kbn/ui-actions-plugin/public';
 import { watchSelectorOverlay } from './watch_selector_overlay';
 import {
   getStateObservables,
@@ -37,6 +36,23 @@ import {
  * plugin (including the login page) down. The id is a stable string, so define it here.
  */
 const ADD_PANEL_TRIGGER = 'ADD_PANEL_TRIGGER';
+
+/**
+ * Same shape as IncompatibleActionError of '@kbn/ui-actions-plugin/public' (an Error with code
+ * 'INCOMPATIBLE_ACTION'); nothing in Kibana checks its class.
+ *
+ * Kibana 9.6 resolves an import from another plugin through __kbnBundles__ while our bundle loads,
+ * but defines its own plugins there only afterwards, in async batches. Importing the class threw
+ * "__kbnBundles__ does not have a module defined for plugin/uiActions/public" and took the whole
+ * plugin down, including the login page. So the bundle must not import runtime values from plugins.
+ */
+class IncompatibleActionError extends Error {
+  code = 'INCOMPATIBLE_ACTION';
+
+  constructor() {
+    super('Action is incompatible');
+  }
+}
 
 /**
  * Registers the add watch status action to the dashboards add panel button
