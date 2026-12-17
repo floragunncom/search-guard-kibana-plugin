@@ -64,15 +64,13 @@ describe('buildWebhookAccount', () => {
 
   test('omits empty method, headers and auth', () => {
     expect(
-      formikToAccount(
-        buildWebhookAccount({
-          type: ACCOUNT_TYPE.WEBHOOK,
-          method: '',
-          url: 'https://example.com',
-          headers: '{}',
-          auth: { username: '', password: '' },
-        })
-      )
+      formikToAccount({
+        type: ACCOUNT_TYPE.WEBHOOK,
+        method: '',
+        url: 'https://example.com',
+        headers: '{}',
+        auth: { username: '', password: '' },
+      })
     ).toEqual({
       type: ACCOUNT_TYPE.WEBHOOK,
       url: 'https://example.com',
