@@ -4,7 +4,13 @@ import PropTypes from 'prop-types';
 import { Formik } from 'formik';
 import queryString from 'query-string';
 import { EuiBadge, EuiFlexGroup, EuiFlexItem, EuiTitle, EuiSpacer } from '@elastic/eui';
-import { EmailAccount, SlackAccount, JiraAccount, PagerdutyAccount } from './components';
+import {
+  EmailAccount,
+  SlackAccount,
+  JiraAccount,
+  PagerdutyAccount,
+  WebhookAccount,
+} from './components';
 import { CancelButton, SaveButton } from '../../components';
 import { AccountsService } from '../../services';
 import { updateText, createText, saveText } from '../../utils/i18n/common';
@@ -148,6 +154,10 @@ class DefineAccount extends Component {
 
     if (accountType === ACCOUNT_TYPE.PAGERDUTY) {
       account = <PagerdutyAccount id={id} tenantScoped={this.tenantScoped} />;
+    }
+
+    if (accountType === ACCOUNT_TYPE.WEBHOOK) {
+      account = <WebhookAccount id={id} tenantScoped={this.tenantScoped} />;
     }
 
     return (

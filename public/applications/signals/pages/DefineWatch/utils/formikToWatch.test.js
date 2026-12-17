@@ -7,6 +7,7 @@ import {
   buildActions,
   buildChecksFromChecksBlocks,
   buildSeverity,
+  buildWebhookAction,
 } from './formikToWatch';
 import { stringifyPretty } from '../../../utils/helpers';
 import { WATCH_TYPES, SEVERITY } from './constants';
@@ -4110,5 +4111,35 @@ describe('formikToWatch', () => {
     };
 
     expect(formikToWatch(formik)).toEqual(watch);
+  });
+});
+
+describe('buildWebhookAction', () => {
+  test('leaves out method and URL if they come from the webhook account', () => {
+    expect(
+      buildWebhookAction({
+        type: ACTION_TYPE.WEBHOOK,
+        name: 'mywebhook',
+        request: { account: 'hook', method: '', url: '', body: 'b', headers: '{}' },
+      })
+    ).toEqual({
+      type: ACTION_TYPE.WEBHOOK,
+      name: 'mywebhook',
+      request: { account: 'hook', body: 'b', headers: {} },
+    });
+  });
+
+  test('leaves out an empty account', () => {
+    expect(
+      buildWebhookAction({
+        type: ACTION_TYPE.WEBHOOK,
+        name: 'mywebhook',
+        request: { account: '', method: 'POST', url: 'http://url.com', body: 'b', headers: '{}' },
+      })
+    ).toEqual({
+      type: ACTION_TYPE.WEBHOOK,
+      name: 'mywebhook',
+      request: { method: 'POST', url: 'http://url.com', body: 'b', headers: {} },
+    });
   });
 });

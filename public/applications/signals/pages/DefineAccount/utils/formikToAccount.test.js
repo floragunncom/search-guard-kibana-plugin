@@ -1,5 +1,6 @@
 import {
   buildEmailAccount,
+  buildWebhookAccount,
   formikToAccount,
 } from './formikToAccount';
 import { ACCOUNT_TYPE } from '../../Accounts/utils/constants';
@@ -36,6 +37,45 @@ describe('buildEmailAccount', () => {
       default_cc: ['b@mail.com', 'c@mail.com'],
       default_bcc: ['b@mail.com', 'c@mail.com'],
       trusted_hosts: ['b@mail.com', 'c@mail.com'],
+    });
+  });
+});
+
+describe('buildWebhookAccount', () => {
+  test('can build account with auth and headers', () => {
+    expect(
+      formikToAccount({
+        type: ACCOUNT_TYPE.WEBHOOK,
+        method: 'PUT',
+        url: 'https://example.com',
+        path: '',
+        query_params: '',
+        headers: '{ "X-Token": "abc" }',
+        auth: { username: 'user', password: 'pw' },
+      })
+    ).toEqual({
+      type: ACCOUNT_TYPE.WEBHOOK,
+      method: 'PUT',
+      url: 'https://example.com',
+      headers: { 'X-Token': 'abc' },
+      auth: { type: 'basic', username: 'user', password: 'pw' },
+    });
+  });
+
+  test('omits empty method, headers and auth', () => {
+    expect(
+      formikToAccount(
+        buildWebhookAccount({
+          type: ACCOUNT_TYPE.WEBHOOK,
+          method: '',
+          url: 'https://example.com',
+          headers: '{}',
+          auth: { username: '', password: '' },
+        })
+      )
+    ).toEqual({
+      type: ACCOUNT_TYPE.WEBHOOK,
+      url: 'https://example.com',
     });
   });
 });

@@ -49,6 +49,7 @@ import {
 
 import { Context } from '../../../../../Context';
 import ProxyField from '../../ProxyField/ProxyField';
+import WebhookAccountField from '../../WebhookAccountField/WebhookAccountField';
 
 export function ConnectionTimeout({ path }) {
   return (
@@ -96,7 +97,7 @@ export function ReadTimeout({ path }) {
   );
 }
 
-export function RequestUrl({ path }) {
+export function RequestUrl({ path, isRequired = true }) {
   return (
     <FormikFieldText
       name={path}
@@ -113,20 +114,21 @@ export function RequestUrl({ path }) {
         },
       }}
       formikFieldProps={{
-        validate: validateEmptyField,
+        validate: isRequired ? validateEmptyField : undefined,
       }}
     />
   );
 }
 
-export function RequestMethod({ path }) {
+export function RequestMethod({ path, isRequired = true }) {
   const { onComboBoxChange } = useContext(Context);
+  const validate = isRequired ? validateEmptyComboBox : undefined;
 
   return (
     <FormikComboBox
       name={path}
       formRow
-      formikFieldProps={{ validate: validateEmptyComboBox }}
+      formikFieldProps={{ validate }}
       rowProps={{
         label: methodText,
         error: hasError,
@@ -134,9 +136,9 @@ export function RequestMethod({ path }) {
       }}
       elementProps={{
         options: HTTP_METHODS,
-        isClearable: false,
+        isClearable: !isRequired,
         singleSelection: { asPlainText: true },
-        onChange: onComboBoxChange(validateEmptyComboBox),
+        onChange: onComboBoxChange(validate),
       }}
     />
   );
@@ -468,6 +470,9 @@ export function HttpCheckBlockForm({ index, checkBlock, checksBlocksPath, onClos
 
   const requestPath = `${blockPath}.request`;
   const requestURLPath = `${requestPath}.url`;
+  const requestAccountPath = `${requestPath}.account`;
+  // URL and method may come from the webhook account
+  const hasAccount = !!checkBlock.request.account;
   const requestPathPath = `${requestPath}.path`;
   const requestQueryParamsPath = `${requestPath}.query_params`;
   const requestMethodPath = `${requestPath}.method`;
@@ -586,8 +591,9 @@ export function HttpCheckBlockForm({ index, checkBlock, checksBlocksPath, onClos
       <EuiSpacer />
       <EuiFlexGroup>
         <EuiFlexItem>
-          <RequestUrl path={requestURLPath} />
-          <RequestMethod path={requestMethodPath} />
+          <WebhookAccountField path={requestAccountPath} />
+          <RequestUrl path={requestURLPath} isRequired={!hasAccount} />
+          <RequestMethod path={requestMethodPath} isRequired={!hasAccount} />
         </EuiFlexItem>
         <EuiFlexItem>
           <RequestPath path={requestPathPath} checksResult={checkBlock.response} />

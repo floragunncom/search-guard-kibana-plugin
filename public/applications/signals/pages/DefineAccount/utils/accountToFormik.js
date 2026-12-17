@@ -1,4 +1,4 @@
-import { arrayToComboBoxOptions } from '../../../utils/helpers';
+import { arrayToComboBoxOptions, stringifyPretty } from '../../../utils/helpers';
 import { ACCOUNT_TYPE } from '../../Accounts/utils/constants';
 import * as DEFAULTS from './defaults';
 
@@ -8,6 +8,15 @@ export function buildFormikPagerdutyAccount(account) {
 
 export function buildFormikJiraAccount(account) {
   return { ...DEFAULTS[ACCOUNT_TYPE.JIRA], ...account };
+}
+
+export function buildFormikWebhookAccount({ headers = {}, auth = {}, ...account }) {
+  return {
+    ...DEFAULTS[ACCOUNT_TYPE.WEBHOOK],
+    ...account,
+    headers: stringifyPretty(headers),
+    auth: { username: auth.username || '', password: auth.password || '' },
+  };
 }
 
 export function buildFormikSlackAccount(account) {
@@ -42,6 +51,10 @@ export function accountToFormik(account) {
     }
     case ACCOUNT_TYPE.PAGERDUTY: {
       formik = buildFormikPagerdutyAccount(account);
+      break;
+    }
+    case ACCOUNT_TYPE.WEBHOOK: {
+      formik = buildFormikWebhookAccount(account);
       break;
     }
     default: {

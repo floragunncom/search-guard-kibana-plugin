@@ -147,6 +147,8 @@ export function formikSearchToSearch({ request, ...rest }) {
 
 export function httpToFormikHttp(check = {}) {
   let formik = cloneDeep(check);
+  // Must not get a default, a missing method is taken from the webhook account
+  const isMethodFromAccount = !!check.request?.account && !check.request.method;
 
   if (formik.request.auth) {
     formik.isAuth = true;
@@ -162,7 +164,7 @@ export function httpToFormikHttp(check = {}) {
   formik.request.query_params = formik.request.query_params
     ? stringifyPretty(formik.request.query_params)
     : '';
-  formik.request.method = arrayToComboBoxOptions([formik.request.method]);
+  formik.request.method = isMethodFromAccount ? [] : arrayToComboBoxOptions([formik.request.method]);
   formik.id = uuid();
   formik.response = '';
 

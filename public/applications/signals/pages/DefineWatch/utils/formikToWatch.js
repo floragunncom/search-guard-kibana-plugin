@@ -77,10 +77,19 @@ export function buildWebhookAction(action = {}) {
   // Strip _account - it's a UI-only field, actual value lives in headers.
   // Currently only used for Signl4 (synced with X-S4-Api-Key header in WebhookAction.js).
   const { _account, ...cleanAction } = action;
+  const request = { ...cleanAction.request, headers };
+
+  // Without values here, the backend takes method and URL from the webhook account
+  if (request.account) {
+    if (!request.method) delete request.method;
+    if (!request.url) delete request.url;
+  } else {
+    delete request.account;
+  }
 
   return {
     ...cleanAction,
-    request: { ...cleanAction.request, headers },
+    request,
   };
 }
 

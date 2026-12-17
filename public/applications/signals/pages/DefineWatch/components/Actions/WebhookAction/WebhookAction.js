@@ -30,6 +30,7 @@ import { RowHelpTextMustacheRuntimeDataField } from '../../RowHelpText';
 import ActionBodyPreview from '../ActionBodyPreview';
 import ActionThrottlePeriod from '../ActionThrottlePeriod';
 import ProxyField from '../../ProxyField/ProxyField';
+import WebhookAccountField from '../../WebhookAccountField/WebhookAccountField';
 import {
   hasError,
   isInvalid,
@@ -70,6 +71,9 @@ const WebhookAction = ({ isResolveActions, formik: { values }, index }) => {
   const requestUrlPath = `${actionsRootPath}[${index}].request.url`;
   const requestHeadersPath = `${actionsRootPath}[${index}].request.headers`;
   const requestBodyPath = `${actionsRootPath}[${index}].request.body`;
+  const requestAccountPath = `${actionsRootPath}[${index}].request.account`;
+  // Method and URL may come from the webhook account
+  const hasAccount = isWebhookAction && !!get(values, requestAccountPath);
   const requestBodyPreviewTemplate = get(values, `${actionsRootPath}[${index}].request.body`, '');
 
   // State for showing API Key field when URL matches Signl4 patterns
@@ -125,6 +129,7 @@ const WebhookAction = ({ isResolveActions, formik: { values }, index }) => {
             />
           )}
           {!isResolveActions && <ActionThrottlePeriod index={index} />}
+          {isWebhookAction && <WebhookAccountField path={requestAccountPath} />}
           <FormikSelect
             name={requestMethodPath}
             formRow
@@ -132,7 +137,7 @@ const WebhookAction = ({ isResolveActions, formik: { values }, index }) => {
               label: methodText,
             }}
             elementProps={{
-              options: METHOD_SELECT,
+              options: hasAccount ? [{ value: '', text: '' }, ...METHOD_SELECT] : METHOD_SELECT,
             }}
           />
           <FormikFieldText
@@ -153,7 +158,7 @@ const WebhookAction = ({ isResolveActions, formik: { values }, index }) => {
               },
             }}
             formikFieldProps={{
-              validate: validateEmptyField,
+              validate: hasAccount ? undefined : validateEmptyField,
             }}
           />
           {showCustomField && (

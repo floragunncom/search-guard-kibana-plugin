@@ -39,6 +39,20 @@ export const jira = {
   url: 'https://floragunn.atlassian.net/',
 };
 
+export const webhook = {
+  type: ACCOUNT_TYPE.WEBHOOK,
+  _id: '',
+  method: '',
+  url: '',
+  path: '',
+  query_params: '',
+  headers: '{}',
+  auth: {
+    username: '',
+    password: '',
+  },
+};
+
 export const pagerduty = {
   type: ACCOUNT_TYPE.PAGERDUTY,
   _id: '',

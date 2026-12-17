@@ -6,4 +6,5 @@ export const ACCOUNT_TYPE = {
   SLACK: 'slack',
   JIRA: 'jira',
   PAGERDUTY: 'pagerduty',
+  WEBHOOK: 'webhook',
 };

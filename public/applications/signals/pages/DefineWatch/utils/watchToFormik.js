@@ -105,12 +105,15 @@ function buildFormikResolveAction(action) {
 }
 
 export function buildFormikWebhookAction(action = {}) {
+  // Must not default to POST, a missing method is taken from the webhook account
+  const isMethodFromAccount = !!action.request?.account && !action.request.method;
   const newAction = defaultsDeep(action, WEBHOOK_DEFAULTS);
 
   return buildFormikResolveAction({
     ...newAction,
     request: {
       ...newAction.request,
+      method: isMethodFromAccount ? '' : newAction.request.method,
       headers: stringifyPretty(action.request.headers),
     },
   });

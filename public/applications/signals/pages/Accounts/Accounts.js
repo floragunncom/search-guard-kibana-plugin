@@ -473,6 +473,11 @@ class Accounts extends Component {
             icon: <EuiIcon type="empty" size="m" />,
             onClick: () => this.addAccount(ACCOUNT_TYPE.PAGERDUTY),
           },
+          {
+            name: 'Webhook',
+            icon: <EuiIcon type="empty" size="m" />,
+            onClick: () => this.addAccount(ACCOUNT_TYPE.WEBHOOK),
+          },
         ],
       },
     ];

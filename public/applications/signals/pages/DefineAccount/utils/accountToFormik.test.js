@@ -2,6 +2,7 @@ import {
   buildFormikEmailAccount,
   accountToFormik
 } from './accountToFormik';
+import { formikToAccount } from './formikToAccount';
 import { ACCOUNT_TYPE } from '../../Accounts/utils/constants';
 import * as DEFAULTS from './defaults';
 
@@ -38,5 +39,40 @@ describe('buildFormikEmailAccount', () => {
       default_bcc: [{ label: 'b@mail.com' }, { label: 'c@mail.com' }],
       trusted_hosts: [{ label: 'b@mail.com' }, { label: 'c@mail.com' }]
     });
+  });
+});
+
+describe('buildFormikWebhookAccount', () => {
+  test('can build formik', () => {
+    expect(
+      accountToFormik({
+        type: ACCOUNT_TYPE.WEBHOOK,
+        _id: 'hook',
+        url: 'https://example.com',
+        headers: { 'X-Token': 'abc' },
+        auth: { type: 'basic', username: 'user', password: 'pw' },
+      })
+    ).toEqual({
+      ...DEFAULTS[ACCOUNT_TYPE.WEBHOOK],
+      _id: 'hook',
+      url: 'https://example.com',
+      headers: JSON.stringify({ 'X-Token': 'abc' }, null, 2),
+      auth: { username: 'user', password: 'pw' },
+    });
+  });
+
+  test('round-trips an account', () => {
+    const account = {
+      type: ACCOUNT_TYPE.WEBHOOK,
+      _id: 'hook',
+      method: 'GET',
+      url: 'https://example.com',
+      path: '/p',
+      query_params: 'a=b',
+      headers: { 'X-Token': 'abc' },
+      auth: { type: 'basic', username: 'user', password: 'pw' },
+    };
+
+    expect(formikToAccount(accountToFormik(account))).toEqual(account);
   });
 });

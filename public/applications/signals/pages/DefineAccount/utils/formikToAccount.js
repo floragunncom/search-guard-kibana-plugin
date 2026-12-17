@@ -9,6 +9,16 @@ export function buildJiraAccount(formik) {
   return { ...formik };
 }
 
+export function buildWebhookAccount({ headers, auth, ...formik }) {
+  const account = { ...formik, headers: JSON.parse(headers) };
+
+  if (auth.username) {
+    account.auth = { type: 'basic', ...filterEmptyKeys(auth) };
+  }
+
+  return account;
+}
+
 export function buildSlackAccount(formik) {
   return { ...formik };
 }
@@ -39,6 +49,10 @@ export function formikToAccount(formik) {
     }
     case ACCOUNT_TYPE.PAGERDUTY: {
       account = buildPagerdutyAccount(formik);
+      break;
+    }
+    case ACCOUNT_TYPE.WEBHOOK: {
+      account = buildWebhookAccount(formik);
       break;
     }
     default: {

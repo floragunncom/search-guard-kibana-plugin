@@ -529,6 +529,28 @@ describe('buildFormikActions', () => {
     expect(buildFormikActions({ actions })).toEqual(formik);
   });
 
+  test('can build webhook formik action with account and without method', () => {
+    const actions = [
+      {
+        type: ACTION_TYPE.WEBHOOK,
+        name: 'mywebhook',
+        request: {
+          account: 'hook',
+          body: 'b',
+        },
+      },
+    ];
+
+    const [formikAction] = buildFormikActions({ actions }).actions;
+
+    expect(formikAction.request).toMatchObject({
+      account: 'hook',
+      method: '',
+      url: '',
+      body: 'b',
+    });
+  });
+
   test('can detect signl4 webhook by URL and set type to signl4', () => {
     const actions = [
       {

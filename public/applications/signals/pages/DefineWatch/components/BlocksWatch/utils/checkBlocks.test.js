@@ -192,6 +192,23 @@ describe('checkBlocks', () => {
     expect(httpToFormikHttp(check)).toEqual(formikCheck);
   });
 
+  test('httpToFormikHttp and back with webhook account', () => {
+    const check = {
+      type: 'http',
+      target: 'samplejson',
+      request: {
+        account: 'hook',
+        path: '/todos/1',
+      },
+    };
+
+    const formikCheck = httpToFormikHttp(check);
+
+    expect(formikCheck.request.account).toEqual('hook');
+    expect(formikCheck.request.method).toEqual([]);
+    expect(formikHttpToHttp(formikCheck)).toEqual({ ...check, connection_timeout: 60, read_timeout: 60 });
+  });
+
   test('httpToFormikHttp TLS and auth', () => {
     const check = {
       type: 'http',
