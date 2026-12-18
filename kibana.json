@@ -1,6 +1,6 @@
 {
     "id": "searchguard",
-    "version": "9.5.8",
+    "version": "9.6.0",
     "server": true,
     "ui": true,
     "optionalPlugins": [
