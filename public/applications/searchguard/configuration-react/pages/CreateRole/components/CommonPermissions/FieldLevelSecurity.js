@@ -289,7 +289,7 @@ function AnonymizedFields({ type = COMMON_PERMISSION_TYPES.INDEX_PERMISSION, val
                     onClick={() => {
                       arrayHelpers.push(cloneDeep(MASKED_FIELDS_DEFAULTS));
                     }}
-                    iconType="plusInCircle"
+                    iconType="plusCircle"
                   >
                     {addText}
                   </EuiButton>

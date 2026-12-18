@@ -289,7 +289,7 @@ function AnonymizedFields({ values, index, isLoading, allIndexPatternsFields }) 
                     onClick={() => {
                       arrayHelpers.push(cloneDeep(MASKED_FIELDS_DEFAULTS));
                     }}
-                    iconType="plusInCircle"
+                    iconType="plusCircle"
                   >
                     {addText}
                   </EuiButton>

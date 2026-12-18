@@ -24,7 +24,7 @@ CreateButton.propTypes = {
 
 CreateButton.defaultProps = {
   value: newText,
-  iconType: 'plusInCircle'
+  iconType: 'plusCircle'
 };
 
 export default CreateButton;

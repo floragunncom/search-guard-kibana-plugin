@@ -19,7 +19,7 @@ const PopoverButton = ({
     <EuiButton
       data-test-subj={id}
       id={id}
-      iconType="arrowDown"
+      iconType="chevronSingleDown"
       iconSide="left"
       onClick={onClick}
       isLoading={isLoading}

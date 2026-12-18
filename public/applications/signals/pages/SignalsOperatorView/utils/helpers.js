@@ -98,7 +98,7 @@ export const watchStatusToIconProps = (watch, hasUnackedActions, severityLevel, 
   if (watch.active === false) {
     // In case the watch is disabled, an "eye" icon with a strikethrough will be displayed with the text "Paused".
     return {
-      type: 'eyeClosed',
+      type: 'eyeSlash',
       backgroundColor: '#E3E8F2',
       color: '#07101F',
       'aria-label': 'Paused',

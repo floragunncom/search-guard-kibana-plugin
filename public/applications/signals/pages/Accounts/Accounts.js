@@ -455,7 +455,7 @@ class Accounts extends Component {
         items: [
           {
             name: 'Email',
-            icon: <EuiIcon type="email" size="m" />,
+            icon: <EuiIcon type="mail" size="m" />,
             onClick: () => this.addAccount(ACCOUNT_TYPE.EMAIL),
           },
           {

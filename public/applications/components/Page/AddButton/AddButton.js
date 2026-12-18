@@ -44,7 +44,7 @@ AddButton.propTypes = {
 AddButton.defaultProps = {
   value: addText,
   name: '',
-  iconType: 'plusInCircle',
+  iconType: 'plusCircle',
   size: 'm'
 };
 

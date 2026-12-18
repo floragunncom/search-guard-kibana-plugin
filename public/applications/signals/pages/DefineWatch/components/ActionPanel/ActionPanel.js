@@ -46,7 +46,7 @@ const newActions = {
   [ACTION_TYPE.EMAIL]: {
     Body: EmailAction,
     headerProps: {
-      iconType: 'email',
+      iconType: 'mail',
       description: 'Sends email',
     },
   },
@@ -154,7 +154,7 @@ class ActionPanel extends Component {
         items: [
           {
             name: 'Email',
-            icon: <EuiIcon type="email" size="m" />,
+            icon: <EuiIcon type="mail" size="m" />,
             onClick: () => this.addAction(ACTION_TYPE.EMAIL),
           },
           {

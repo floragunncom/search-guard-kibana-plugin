@@ -65,7 +65,7 @@ const renderAddButton = ({ addButtonText, onAdd, addButtonSize }) => (
       data-test-subj="sgDynamicValuesFormAddButton"
       size={addButtonSize}
       onClick={onAdd}
-      iconType="plusInCircle"
+      iconType="plusCircle"
     >
       {addButtonText}
     </EuiButton>

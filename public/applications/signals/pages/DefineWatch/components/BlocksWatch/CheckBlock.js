@@ -203,7 +203,7 @@ export function CheckBlock({
       <EuiFlexGroup>
         <EuiFlexItem grow={false}>
           <div {...provided.dragHandleProps} id={`${sgBlocksWatchId}-dragHandle-${index}`}>
-            <EuiIcon type="grab" />
+            <EuiIcon type="dragVertical" />
           </div>
         </EuiFlexItem>
         <EuiFlexItem>
