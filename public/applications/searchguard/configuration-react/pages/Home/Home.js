@@ -151,7 +151,7 @@ const Home = ({ history, onPurgeCache, purgingCache }) => {
       {isNoPermissionsAndRoles ? (
         <EuiCallOut
           className="sgFixedFormItem"
-          iconType="iInCircle"
+          iconType="info"
           title={isNoPermissionsAndRolesText}
         />
       ) : (
@@ -164,7 +164,7 @@ const Home = ({ history, onPurgeCache, purgingCache }) => {
       {isNoEuthenticationBackends ? (
         <EuiCallOut
           className="sgFixedFormItem"
-          iconType="iInCircle"
+          iconType="info"
           title={isNoAuthenticationBackendsText}
         />
       ) : (
@@ -175,7 +175,7 @@ const Home = ({ history, onPurgeCache, purgingCache }) => {
       <EuiSpacer size="xl" />
 
       {isNoSystem ? (
-        <EuiCallOut className="sgFixedFormItem" iconType="iInCircle" title={isNoSystemText} />
+        <EuiCallOut className="sgFixedFormItem" iconType="info" title={isNoSystemText} />
       ) : (
         <ContentPanel title={systemText}>
           <EuiFlexGroup>{renderCards(systemCards)}</EuiFlexGroup>

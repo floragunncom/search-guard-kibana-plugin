@@ -108,7 +108,7 @@ const Overview = ({ values, titleText, isUpdatingName }) => {
               {isEmpty(values._roleMapping[sectionName]) ? (
                 <EuiCallOut
                   data-test-subj={`sgRoleMembersNoMapCallout-${sectionName}`}
-                  iconType="iInCircle"
+                  iconType="info"
                   title={sectionNoMappedText[sectionName]}
                 />
               ) : (
