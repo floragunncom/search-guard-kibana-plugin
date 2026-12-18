@@ -122,7 +122,7 @@ function AnonymizedFields({ values, index, isLoading, allIndexPatternsFields }) 
       <EuiCallOut
         data-test-subj="sgAnonymFieldsDisabledCallout"
         className="sgFixedFormItem"
-        iconType="iInCircle"
+        iconType="info"
         title={anonymizedFieldsDisabledText}
       />
     );
@@ -342,7 +342,7 @@ function FieldLevelSecurity({ formik: { values }, index, allIndexPatternsFields,
         <EuiCallOut
           data-test-subj="sgFLSDisabledCallout"
           className="sgFixedFormItem"
-          iconType="iInCircle"
+          iconType="info"
           title={fieldLevelSecurityDisabledText}
         />
       </Fragment>

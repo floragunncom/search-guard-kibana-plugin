@@ -122,7 +122,7 @@ function AnonymizedFields({ type = COMMON_PERMISSION_TYPES.INDEX_PERMISSION, val
       <EuiCallOut
         data-test-subj="sgAnonymFieldsDisabledCallout"
         className="sgFixedFormItem"
-        iconType="iInCircle"
+        iconType="info"
         title={anonymizedFieldsDisabledText}
       />
     );
@@ -343,7 +343,7 @@ function FieldLevelSecurity({ type = COMMON_PERMISSION_TYPES.INDEX_PERMISSION, f
         <EuiCallOut
           data-test-subj="sgFLSDisabledCallout"
           className="sgFixedFormItem"
-          iconType="iInCircle"
+          iconType="info"
           title={fieldLevelSecurityDisabledText}
         />
       </Fragment>
