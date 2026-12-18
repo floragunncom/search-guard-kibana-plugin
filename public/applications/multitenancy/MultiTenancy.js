@@ -15,10 +15,9 @@
  */
 
 import React from 'react';
-import ReactDOM from 'react-dom';
-import { KibanaThemeProvider } from '@kbn/react-kibana-context-theme';
 import { shareButtonEventListener } from './addTenantToShareURL';
 import { ChromeHelper } from '../../services';
+import { setTenantsMenu } from '../../utils/chromeSlots';
 import { MainContextProvider } from './contexts/MainContextProvider';
 import { TenantsMenu } from './TenantsMenu';
 
@@ -32,25 +31,16 @@ export class MultiTenancy {
     const chromeHelper = new ChromeHelper();
     chromeHelper.start(core.chrome);
 
-    core.chrome.navControls.registerLeft({
-      order: 5000,
-      mount: (element) => {
-        const theme$ = core.theme.theme$;
-        ReactDOM.render(
-          <KibanaThemeProvider theme={{theme$}}>
-            <MainContextProvider
-              httpClient={httpClient}
-              configService={configService}
-              chromeHelper={chromeHelper}
-              kibanaApplication={core.application}
-            >
-              <TenantsMenu />
-            </MainContextProvider>
-          </KibanaThemeProvider>,
-          element
-        );
-        return () => ReactDOM.unmountComponentAtNode(element);
-      },
-    });
+    setTenantsMenu(
+      core.chrome,
+      <MainContextProvider
+        httpClient={httpClient}
+        configService={configService}
+        chromeHelper={chromeHelper}
+        kibanaApplication={core.application}
+      >
+        <TenantsMenu />
+      </MainContextProvider>
+    );
   }
 }

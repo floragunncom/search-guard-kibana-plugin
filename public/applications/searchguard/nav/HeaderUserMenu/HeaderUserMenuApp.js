@@ -15,24 +15,11 @@
  */
 
 import React from 'react';
-import ReactDOM from 'react-dom';
-import { KibanaThemeProvider } from '@kbn/react-kibana-context-theme';
 import { HeaderUserMenu } from './HeaderUserMenu';
+import { setUserMenu } from '../../../../utils/chromeSlots';
 
 export class HeaderUserMenuApp {
   start({ core, httpClient, configService } = {}) {
-    core.chrome.navControls.registerRight({
-      order: 5000,
-      mount: (element) => {
-        const theme$ = core.theme.theme$;
-        ReactDOM.render(
-          <KibanaThemeProvider theme={{theme$}}>
-            <HeaderUserMenu httpClient={httpClient} configService={configService} />
-          </KibanaThemeProvider>,
-          element
-        );
-        return () => ReactDOM.unmountComponentAtNode(element);
-      },
-    });
+    setUserMenu(core.chrome, <HeaderUserMenu httpClient={httpClient} configService={configService} />);
   }
 }
