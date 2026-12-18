@@ -51,7 +51,7 @@ const TenantPermissions = ({ values, allTenants, allAppActionGroups }) => {
           <EuiCallOut
             data-test-subj="sgMultiTenancyDisabled"
             className="sgFixedFormItem"
-            iconType="iInCircle"
+            iconType="info"
             title={multiTenancyDisabledText}
           />
           <EuiSpacer />

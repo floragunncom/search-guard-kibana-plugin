@@ -43,7 +43,7 @@ const DocumentLevelSecurity = ({ type = COMMON_PERMISSION_TYPES.INDEX_PERMISSION
         <EuiCallOut
           data-test-subj="sgDLSDisabledCallout"
           className="sgFixedFormItem"
-          iconType="iInCircle"
+          iconType="info"
           title={documentLevelSecurityDisabledText}
         />
       </Fragment>
