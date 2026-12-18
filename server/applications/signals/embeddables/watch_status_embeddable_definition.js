@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import { schema } from '@kbn/config-schema';
+import { z } from '@kbn/zod';
+import { serializedTitlesSchema } from '@kbn/presentation-publishing-schemas';
 
 /**
  * Panel config of the watch status embeddable as it is stored in a dashboard and exposed
@@ -23,23 +24,24 @@ import { schema } from '@kbn/config-schema';
  * The shape must match what the public embeddable serializes, see
  * public/applications/signals/embeddables/watch_status/watch_status_embeddable.js (serializeState):
  * the Signals `watchId` plus the standard panel title fields written by Kibana's title manager.
+ * Those come from Kibana's own serializedTitlesSchema (title, description, hide_title,
+ * hide_border), so they follow Kibana when it changes them.
  *
  * No transforms are registered: stored state and REST state are identical, and Kibana's dashboard
  * plugin already applies the generic title transforms (e.g. legacy `hidePanelTitles`) itself.
+ *
+ * Since Kibana 9.6 the schema must be a Zod object: the dashboard plugin calls `schema.parse()` on
+ * read and builds its panel union with Zod. Unknown keys are stripped, as on the 9.5 read path
+ * (serializedTitlesSchema itself is strict, hence .strip()).
  */
-export const watchStatusEmbeddableSchema = schema.object(
-  {
-    watchId: schema.string({
-      minLength: 1,
-      meta: { description: 'Id of the Signals watch whose status is displayed in the panel.' },
+export const watchStatusEmbeddableSchema = serializedTitlesSchema
+  .extend({
+    watchId: z.string().min(1).meta({
+      description: 'Id of the Signals watch whose status is displayed in the panel.',
     }),
-    title: schema.maybe(schema.string()),
-    description: schema.maybe(schema.string()),
-    hide_title: schema.maybe(schema.boolean()),
-    hide_border: schema.maybe(schema.boolean()),
-  },
-  { meta: { description: 'Search Guard Signals watch status panel config' } }
-);
+  })
+  .strip()
+  .meta({ description: 'Search Guard Signals watch status panel config' });
 
 /**
  * Definition for embeddable.registerEmbeddableServerDefinition().

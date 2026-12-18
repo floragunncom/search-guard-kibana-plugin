@@ -29,31 +29,27 @@ describe('signals/embeddables/watch_status_embeddable_definition', () => {
         title: 'Ticket price',
         description: 'Watch status',
         hide_title: false,
+        hide_border: true,
       };
 
-      expect(watchStatusEmbeddableSchema.validate(config)).toEqual(config);
+      expect(watchStatusEmbeddableSchema.parse(config)).toEqual(config);
     });
 
     test('accepts a config with only the watch id', () => {
-      expect(watchStatusEmbeddableSchema.validate({ watchId: 'my_watch' })).toEqual({
+      expect(watchStatusEmbeddableSchema.parse({ watchId: 'my_watch' })).toEqual({
         watchId: 'my_watch',
       });
     });
 
     test('rejects a missing or empty watch id', () => {
-      expect(() => watchStatusEmbeddableSchema.validate({})).toThrow(/watchId/);
-      expect(() => watchStatusEmbeddableSchema.validate({ watchId: '' })).toThrow(/watchId/);
+      expect(() => watchStatusEmbeddableSchema.parse({})).toThrow(/watchId/);
+      expect(() => watchStatusEmbeddableSchema.parse({ watchId: '' })).toThrow(/watchId/);
     });
 
-    test('strips unknown keys when asked to (dashboard read path)', () => {
-      const validated = watchStatusEmbeddableSchema.validate(
-        { watchId: 'my_watch', legacyKey: true },
-        undefined,
-        undefined,
-        { stripUnknownKeys: true }
-      );
-
-      expect(validated).toEqual({ watchId: 'my_watch' });
+    test('strips unknown keys (dashboard read path)', () => {
+      expect(watchStatusEmbeddableSchema.parse({ watchId: 'my_watch', legacyKey: true })).toEqual({
+        watchId: 'my_watch',
+      });
     });
   });
 
