@@ -71,9 +71,9 @@ fi
 
 cd $SF_REPO_DIR
 
-# The Kibana clone is cached between runs (GitLab cache, local ./kibana) and
-# this script patches tracked files in it (optimize.ts below; older script
-# versions also edited package.json), and `kbn bootstrap` regenerates tracked
+# The Kibana clone is cached between runs (GitLab cache, local ./kibana).
+# Older versions of this script patched tracked files in it (optimize.ts up to
+# Kibana 9.5, package.json before that), and `kbn bootstrap` regenerates tracked
 # files. Reset all tracked files to a pristine state so leftovers from a previous
 # (possibly older) script version cannot leak into this run: e.g. a leftover
 # `resolutions` entry in package.json makes the pnpm-based bootstrap fail with
@@ -137,13 +137,6 @@ fi
 # in .gitlab-ci.yml, so the job's outer shell keeps GITLAB_CI. Locally
 # (./build.sh) GITLAB_CI is never set and `unset` is a no-op.
 unset GITLAB_CI
-
-echo -e "\e[0Ksection_start:`date +%s`:patch_kbn_optimizer[collapsed=true]\r\e[0KPatch kbn optimizer"
-
-$SED -i "/observeLines(proc.stderr\!).pipe(Rx.map((line) => ({ type: 'stderr', data: line }))),/s/^/\/\//" packages/kbn-plugin-helpers/src/tasks/optimize.ts
-
-echo -e "\e[0Ksection_end:`date +%s`:patch_kbn_optimizer\r\e[0K"
-
 
 echo -e "\e[0Ksection_start:`date +%s`:nvm_install[collapsed=true]\r\e[0KDoing nvm install"
 
@@ -318,13 +311,13 @@ start_section plugin_build "Doing pnpm run build -v $SF_VERSION --skip-archive"
 
 pnpm run build -v $SF_VERSION --skip-archive
 
-# plugin-helpers only log "Optimizer failure: ..." when webpack cannot compile the
-# browser bundle and still exit 0, leaving target/public empty. Such a plugin
-# installs fine but has no UI at all (seen with Kibana 9.5.6, which moved
-# src/core/public and broke a relative import of it). Fail the build instead of
-# publishing a plugin without its bundle.
+# Up to Kibana 9.5 plugin-helpers only logged "Optimizer failure: ..." when webpack
+# could not compile the browser bundle and still exited 0, leaving target/public
+# empty (seen with Kibana 9.5.6). Since 9.6 the Rspack build fails the command
+# itself ("RSPack build failed"); keep the check as a safety net so a plugin
+# without its bundle is never published.
 if [[ ! -s build/kibana/searchguard/target/public/searchguard.plugin.js ]]; then
-   echo "ERROR: build/kibana/searchguard/target/public/searchguard.plugin.js is missing: the optimizer failed, see 'Optimizer failure' above"
+   echo "ERROR: build/kibana/searchguard/target/public/searchguard.plugin.js is missing: the browser bundle was not built, see 'RSPack build failed' above"
    exit 1
 fi
 
